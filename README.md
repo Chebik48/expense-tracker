@@ -8,4 +8,4 @@
 - сохранение в JSON
 
 Запуск:
-python expenses.py
+python expense.py
