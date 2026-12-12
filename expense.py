@@ -1,5 +1,6 @@
-mport os
+import os
 import json
+from datetime import date,datetime
 
 def save_data(exp):
     with open("expenses.json", "w",encoding="utf-8") as f:
@@ -12,7 +13,7 @@ def load_data():
         with open("expenses.json","r",encoding="utf-8") as f:
             exp=json.load(f)
     except FileNotFoundError:
-            exp = {}              
+            exp = []              
     return exp
                 
 def pause():
@@ -23,6 +24,7 @@ def main_menu():
     print("1) Добавить расход")
     print("2) Удалить расход")
     print("3) Показать расходы")
+    print("4) Расходы за месяц")
     print("\n0) Выход из приложения")
 
 def read_name():
@@ -41,26 +43,43 @@ def add_expense(exp):
     if price <= 0:
         print("Сумма должна быть больше нуля")
         return
-    exp[name] = exp.get(name, 0) + price
+    expenses={"date": str(date.today()), "category": name, "amount": price}
+    exp.append(expenses)
     print("Добавлено")
 
 def remove_expense(exp):
-    name = read_name()
-    if name in exp:
-        exp.pop(name)
+    if not exp:
+        print("У вас нет расходов")
+        return
+    print("Выберите расход:")
+    show_expenses(exp)
+    try:
+        b=int(input())
+    except ValueError:
+        print("Введите целое число")
+        return
+    lena=len(exp)
+    if 1<=  b <= lena:
+        exp.pop(b-1)
         print("Удалено")
     else:
-        print("Такого расхода нет")
+        print("Данного значения нет в списке")
 
 def show_expenses(exp):
     if not exp:
         print("Расходов пока нет")
         return
-    for name, value in exp.items():
-        print(name, "-", value)
-    print("Итого:", sum(exp.values()))
+    for i, e in enumerate(exp,1):
+        print(i,")",e["date"], e["category"],e["amount"],"руб")
+    total = sum(a["amount"] for a in exp)
+    print("Итоговая сумма: ", total,"руб")
 
+def month_total(exp):
+    moth = date.today().strftime("%Y-%m")
+    total = sum(e["amount"] for e in exp if e["date"].startswith(moth))
+    print("Расход за месяц: ", total, "руб")
 expenses = load_data()
+
 while True:
     clear()
     main_menu()
@@ -76,7 +95,8 @@ while True:
         save_data(expenses)
     elif choice == "3":
         show_expenses(expenses)
-        
+    elif choice == "4":
+        month_total(expenses)   
     else:
         print("Нет такого пункта")
     pause()    
